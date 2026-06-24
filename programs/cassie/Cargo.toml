@@ -25,6 +25,14 @@ anchor-lang = { version = "1.0.0", features = ["init-if-needed"] }
 anchor-spl = "1.0.2"
 
 [dev-dependencies]
+# Host-only behavioral spec for Cassie, written with the anchor-litesvm
+# framework. A dev-dependency is compiled only for tests, never for the
+# `cdylib`/SBF artifact, so the on-chain binary stays untouched. The harness,
+# Report, deterministic actors, token fabrication, Keypair/Pubkey/Signer, and
+# the `Tx` builder all come through the `anchor_litesvm` facade.
+#
+# The existing hand-rolled harness (`tests/test_happy_path.rs` + `tests/dep/`)
+# drives the program on raw litesvm. Left intact.
 litesvm = "0.10.0"
 solana-message = "3.0.1"
 solana-transaction = "3.0.2"
@@ -35,6 +43,19 @@ solana-program-option = "3.0"
 solana-program-pack = "3.0"
 spl-token-interface = "2.0.0"
 spl-associated-token-account-interface = "2.0.0"
+
+# The anchor-litesvm spec (`tests/test_spec_*.rs`, `tests/test_defect_*.rs`,
+# `tests/common/`). Resolved against the public cohort branch so the cohort
+# dogfoods the same framework the rest of the suite tracks. A dev-dependency is
+# compiled only for tests, never for the `cdylib`/SBF artifact, so the on-chain
+# binary is untouched. The harness, Report, deterministic actors, token
+# fabrication, and the `Tx` builder all come through the `anchor_litesvm` facade.
+anchor-litesvm = { git = "https://github.com/cds-rs/anchor-litesvm", branch = "turbin3" }
+
+# The facade creates ATAs but does not expose pure ATA address derivation, and
+# Cassie hard-pins its mint to a fixed `USDC_PUBKEY` (so we fabricate that mint
+# and derive every party's ATA by hand). Used for `get_associated_token_address`.
+spl-associated-token-account = { version = "8.0", features = ["no-entrypoint"] }
 
 
 [lints.rust]
